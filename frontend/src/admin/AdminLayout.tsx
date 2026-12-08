@@ -1,24 +1,49 @@
 import { NavLink, Outlet } from "react-router";
 
+import { useLogout } from "../api/adminAuth";
+import type { StaffUser } from "../api/types";
+import { can, ROLE_LABEL, type Permission } from "./lib/permissions";
 import "./admin.css";
+import "./ui/ui.css";
 
-const NAV = [
-  { to: "/admin", label: "Журнал", end: true },
-  { to: "/admin/barbers", label: "Мастера", end: false },
-  { to: "/admin/services", label: "Услуги и цены", end: false },
-  { to: "/admin/stats", label: "Статистика", end: false },
+const NAV: { to: string; label: string; end: boolean; permission: Permission }[] = [
+  { to: "/admin", label: "Журнал", end: true, permission: "journal.view" },
+  { to: "/admin/barbers", label: "Мастера", end: false, permission: "barbers.view" },
+  { to: "/admin/services", label: "Услуги и цены", end: false, permission: "pricing.view" },
+  { to: "/admin/stats", label: "Статистика", end: false, permission: "stats.view" },
 ];
 
-export function AdminLayout() {
+function UserBlock({ user }: { user: StaffUser }) {
+  const logout = useLogout();
+  return (
+    <div className="admin__user">
+      <p className="admin__user-name">{user.name}</p>
+      <p className="admin__user-role">{ROLE_LABEL[user.role]}</p>
+      <button
+        type="button"
+        className="admin__logout"
+        disabled={logout.isPending}
+        onClick={() => {
+          logout.mutate();
+        }}
+      >
+        Выйти
+      </button>
+    </div>
+  );
+}
+
+export function AdminLayout({ user }: { user: StaffUser }) {
   return (
     <div className="admin">
       <nav className="admin__nav" aria-label="Разделы">
-        <p className="admin__brand">Админка</p>
-        {NAV.map((item) => (
+        <p className="admin__brand">БарберПлюс</p>
+        {NAV.filter((item) => can(user.role, item.permission)).map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="admin__link">
             {item.label}
           </NavLink>
         ))}
+        <UserBlock user={user} />
       </nav>
       <main className="admin__content">
         <Outlet />
