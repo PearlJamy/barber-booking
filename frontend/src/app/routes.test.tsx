@@ -10,6 +10,14 @@ function renderAt(path: string) {
 }
 
 describe("routing", () => {
+  it("renders lazy routes without a hydration fallback warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    renderAt("/admin/stats");
+    expect(await screen.findByRole("heading", { name: "Статистика" })).toBeInTheDocument();
+    expect(warn.mock.calls.flat().join(" ")).not.toMatch(/HydrateFallback/);
+    warn.mockRestore();
+  });
+
   it("opens the booking site at the root", async () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { name: "Записаться" })).toBeInTheDocument();

@@ -69,3 +69,9 @@ a {
   margin: 0 auto;
   padding: var(--space-16) var(--space-4);
 }
+
+.page-loading {
+  padding: var(--space-16) var(--space-4);
+  color: var(--muted);
+  text-align: center;
+}
