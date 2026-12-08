@@ -5,7 +5,7 @@ from collections import Counter
 from typing import Any, Protocol
 
 from barber.application.dialog.engine import Dialog
-from barber.application.dialog.events import Chat, Event
+from barber.application.dialog.events import Chat, Event, Start, TextEntered
 from barber.application.dialog.screen import Screen
 from barber.application.dialog.state import DialogState
 
@@ -35,6 +35,9 @@ class DialogRunner:
         try:
             async with lock:
                 raw = await self._store.load(self.channel, key)
+                if raw is None and isinstance(event, TextEntered):
+                    # A newcomer's first words ("привет") open the menu like the start button.
+                    event = Start()
                 state, screen = await self._dialog.handle(chat, DialogState.from_dict(raw), event)
                 await self._store.save(self.channel, key, state.to_dict())
         finally:
