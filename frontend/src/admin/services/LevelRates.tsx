@@ -31,7 +31,7 @@ export function LevelRates({ levels, editable }: { levels: LevelRate[]; editable
                 editable={editable}
                 pending={update.isPending}
                 step={0.05}
-                min={0.1}
+                min={0.5}
                 onSave={(multiplier, done) => {
                   update.mutate({ level: rate.level, multiplier }, { onSuccess: done });
                 }}

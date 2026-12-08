@@ -20,7 +20,7 @@ export function StatsView({ stats, today }: { stats: Stats; today: string }) {
         <HBarChart
           title="Загрузка мастеров, %"
           columns={["Мастер", "Загрузка, %"]}
-          max={100}
+          max={Math.max(100, ...stats.utilization.map((u) => u.percent))}
           bars={stats.utilization.map((u) => ({
             key: String(u.barber.id),
             label: u.barber.name,
