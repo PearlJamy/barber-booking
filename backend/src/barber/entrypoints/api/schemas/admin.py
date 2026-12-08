@@ -11,7 +11,9 @@ from barber.domain.staff import Role, StaffUser
 from barber.entrypoints.api.schemas.public import BarberRefOut
 
 SLUG = r"^[a-z0-9-]{2,64}$"
-ClockTime = Annotated[time, PlainSerializer(lambda t: t.strftime("%H:%M"), return_type=str)]
+ClockTime = Annotated[
+    time, PlainSerializer(lambda t: t.strftime("%H:%M"), return_type=str, when_used="json")
+]
 
 
 class Model(BaseModel):

@@ -28,10 +28,14 @@ export function BarberCard({ barber, selected, onSelect }: Props) {
       )}
       <span className="barber-card__name">{barber.name}</span>{" "}
       <span className="barber-card__level">{LEVEL_LABEL[barber.level]}</span>{" "}
-      <span className="barber-card__next num">
-        {barber.next_free_at
-          ? `Ближайшее: ${formatDateTime(barber.next_free_at)}`
-          : "Нет окон на 14 дней"}
+      <span className="barber-card__next">
+        {barber.next_free_at ? (
+          <>
+            Ближайшее окно <time className="num">{formatDateTime(barber.next_free_at)}</time>
+          </>
+        ) : (
+          "Нет окон на 14 дней"
+        )}
       </span>
     </button>
   );

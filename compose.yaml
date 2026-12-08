@@ -42,6 +42,36 @@ services:
       backend:
         condition: service_healthy
 
+  telegram-bot:
+    <<: *backend
+    command: ["python", "-m", "barber.entrypoints.bots.telegram"]
+    restart: on-failure  # exits 0 when its token is not configured
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  vk-bot:
+    <<: *backend
+    command: ["python", "-m", "barber.entrypoints.bots.vk"]
+    restart: on-failure  # exits 0 when its token is not configured
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  max-bot:
+    <<: *backend
+    command: ["python", "-m", "barber.entrypoints.bots.max"]
+    restart: on-failure  # exits 0 when its token is not configured
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_healthy
+
   frontend:
     build: ./frontend
     ports: ["127.0.0.1:8080:80"]

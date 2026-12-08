@@ -62,6 +62,12 @@
   font-weight: 400;
 }
 
+.barber-card__next time {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .service-list,
 .nearest-list {
   display: grid;
