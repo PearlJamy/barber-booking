@@ -1,10 +1,8 @@
-import { useReducer } from "react";
-
-import { dateKey } from "../shared/format";
 import { AnyBarberFlow, BarberFlow, NearestFlow } from "./booking/flows";
 import { ModeSwitch } from "./booking/ModeSwitch";
-import { bookingReducer, initialState, visibleSteps } from "./booking/state";
+import { visibleSteps } from "./booking/state";
 import { Summary } from "./booking/Summary";
+import { useBookingUrl } from "./booking/useBookingUrl";
 import { useSubmitBooking } from "./booking/useSubmitBooking";
 import { Checkout } from "./checkout/Checkout";
 import { SuccessScreen } from "./checkout/SuccessScreen";
@@ -23,22 +21,21 @@ interface Props {
 }
 
 export function BookingPage({ initialBarberId }: Props) {
-  const [state, dispatch] = useReducer(bookingReducer, initialBarberId ?? null, (barberId) =>
-    initialState(dateKey(new Date()), barberId),
-  );
-  const submit = useSubmitBooking(state, dispatch);
+  const url = useBookingUrl(initialBarberId ?? null);
+  const { state, stage, dispatch } = url;
+  const submit = useSubmitBooking(url);
   useStepFocus(state.mode, visibleSteps(state));
 
-  if (submit.booking) {
-    return <SuccessScreen booking={submit.booking} onAgain={submit.reset} />;
+  if (url.booking) {
+    return <SuccessScreen booking={url.booking} onAgain={submit.again} />;
   }
   const Flow = FLOWS[state.mode];
   return (
     <main className="booking">
       <section className="booking__flow" aria-labelledby="booking-title">
         <h1 id="booking-title">Записаться</h1>
-        {submit.stage === "verify" ? (
-          <Checkout busy={submit.busy} onVerified={submit.book} onBack={submit.back} />
+        {stage === "confirm" ? (
+          <Checkout busy={submit.busy} onVerified={submit.book} onBack={url.back} />
         ) : (
           <>
             <ModeSwitch
@@ -47,9 +44,9 @@ export function BookingPage({ initialBarberId }: Props) {
                 dispatch({ type: "mode", mode });
               }}
             />
-            {submit.notice && (
+            {url.notice && (
               <p className="notice" role="alert">
-                {submit.notice}
+                {url.notice}
               </p>
             )}
             <Flow state={state} dispatch={dispatch} />
@@ -58,7 +55,7 @@ export function BookingPage({ initialBarberId }: Props) {
       </section>
       <Summary
         state={state}
-        showAction={submit.stage === "pick"}
+        showAction={stage === "pick"}
         busy={submit.busy}
         waiting={!submit.meReady}
         onSubmit={submit.start}

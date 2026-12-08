@@ -16,6 +16,12 @@
   color: var(--surface);
 }
 
+.admin__brand {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .admin__brand,
 .login__brand {
   margin: 0 0 var(--space-6);
@@ -38,6 +44,12 @@
 .admin__link[aria-current="page"] {
   background: var(--accent);
   color: var(--accent-contrast);
+}
+
+.admin__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .admin__nav :focus-visible {
@@ -227,7 +239,8 @@
     grid-template-columns: 1fr;
   }
 
-  .admin__nav {
+  .admin__nav,
+  .admin__sections {
     position: static;
     flex-flow: row wrap;
     height: auto;

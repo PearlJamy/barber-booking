@@ -1,13 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type Dispatch, useState } from "react";
 
 import { errorMessage, useCreateBooking, useMe } from "../../api/account";
 import { ApiError } from "../../api/client";
 import { publicKeys } from "../../api/keys";
 import type { Booking } from "../../api/types";
-import { type BookingAction, type BookingState, toNewBooking } from "./state";
-
-export type Stage = "pick" | "verify";
+import { bookingReducer, toNewBooking } from "./state";
+import type { BookingUrlApi } from "./useBookingUrl";
 
 const SLOT_ERRORS = new Set(["slot_taken", "no_free_barber", "outside_schedule", "too_late"]);
 
@@ -19,55 +17,45 @@ function noticeFor(error: unknown): string {
   return errorMessage(error, "Не получилось записаться. Попробуйте ещё раз.");
 }
 
-export function useSubmitBooking(state: BookingState, dispatch: Dispatch<BookingAction>) {
+export function useSubmitBooking(url: BookingUrlApi) {
   const queryClient = useQueryClient();
   const me = useMe();
   const create = useCreateBooking();
-  const [stage, setStage] = useState<Stage>("pick");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [booking, setBooking] = useState<Booking | null>(null);
+  const { state, stage, go } = url;
+  const cleared = bookingReducer(state, { type: "clearTime" });
 
   const onError = (error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
       queryClient.setQueryData(publicKeys.me, null);
-      setStage("verify");
+      if (stage !== "confirm") go(state, "confirm", { entry: { fromPick: true } });
       return;
     }
-    if (error instanceof ApiError && SLOT_ERRORS.has(error.code)) dispatch({ type: "clearTime" });
-    setNotice(noticeFor(error));
-    setStage("pick");
+    const slotGone = error instanceof ApiError && SLOT_ERRORS.has(error.code);
+    go(slotGone ? cleared : state, "pick", {
+      replace: true,
+      entry: { notice: noticeFor(error) },
+    });
+  };
+
+  const onSuccess = (booking: Booking) => {
+    go(cleared, "done", { replace: true, entry: { booking } });
   };
 
   const book = (comment: string) => {
     const body = toNewBooking(state, comment);
     if (!body) return;
-    create.mutate(body, { onSuccess: setBooking, onError });
+    create.mutate(body, { onSuccess, onError });
   };
 
   const start = () => {
-    setNotice(null);
     if (me.data) book("");
-    else setStage("verify");
+    else go(state, "confirm", { entry: { fromPick: true } });
   };
 
-  const reset = () => {
-    dispatch({ type: "clearTime" });
-    setBooking(null);
-    setStage("pick");
+  const again = () => {
     create.reset();
+    go(state, "pick");
   };
 
-  return {
-    stage,
-    notice,
-    booking,
-    busy: create.isPending,
-    meReady: !me.isPending,
-    start,
-    book,
-    reset,
-    back: () => {
-      setStage("pick");
-    },
-  };
+  return { busy: create.isPending, meReady: !me.isPending, start, book, again };
 }

@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useJournal } from "../../api/admin";
 import type { Journal } from "../../api/types";
 import { useCan } from "../auth/StaffContext";
+import { useSearchParam } from "../../shared/useSearchParam";
 import { today as todayKey } from "../lib/time";
 import { Empty, QueryView } from "../ui/states";
 import { DayPicker } from "./DayPicker";
@@ -22,6 +22,21 @@ function useJournalDate(today: string): [string, (date: string) => void] {
     setParams(next === today ? {} : { date: next });
   };
   return [date, setDate];
+}
+
+const ID = /^\d+$/;
+
+/** The side panel lives in `?panel=new|<booking id>` so back/forward and reload keep it. */
+function useJournalPanel(mayCreate: boolean): [PanelState, (state: PanelState) => void] {
+  const [raw, setRaw] = useSearchParam("panel");
+  let panel: PanelState = null;
+  if (raw === "new" && mayCreate) panel = { kind: "new" };
+  else if (raw && ID.test(raw)) panel = { kind: "booking", id: Number(raw) };
+  const setPanel = (next: PanelState) => {
+    if (next === null) setRaw(null);
+    else setRaw(next.kind === "new" ? "new" : String(next.id));
+  };
+  return [panel, setPanel];
 }
 
 function JournalBody({
@@ -60,11 +75,7 @@ export function JournalPage() {
   const [date, setDate] = useJournalDate(today);
   const journal = useJournal(date);
   const mayCreate = useCan("booking.create");
-  const [panel, setPanel] = useState<PanelState>(null);
-  const changeDate = (next: string) => {
-    setPanel(null);
-    setDate(next);
-  };
+  const [panel, setPanel] = useJournalPanel(mayCreate);
   return (
     <section className="page">
       <header className="page__head">
@@ -81,7 +92,7 @@ export function JournalPage() {
           </button>
         )}
       </header>
-      <DayPicker date={date} today={today} onChange={changeDate} />
+      <DayPicker date={date} today={today} onChange={setDate} />
       <QueryView query={journal} loading="Загружаем журнал…">
         {(data) => (
           <JournalBody journal={data} isToday={date === today} panel={panel} onPanel={setPanel} />

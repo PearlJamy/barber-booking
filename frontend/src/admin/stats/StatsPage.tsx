@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { useStats } from "../../api/admin";
 import type { StatsRange } from "../../api/adminTypes";
@@ -14,9 +14,36 @@ function toRange(period: Period, today: string): StatsRange {
   return "preset" in period ? presetRange(period.preset, today) : period.custom;
 }
 
+const PRESETS = new Set([7, 30, 90]);
+const DEFAULT_PRESET = 30;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parsePeriod(params: URLSearchParams): Period {
+  const from = params.get("from") ?? "";
+  const to = params.get("to") ?? "";
+  if (DATE.test(from) && DATE.test(to) && from <= to) {
+    return { custom: { date_from: from, date_to: to } };
+  }
+  const days = Number(params.get("days"));
+  return { preset: PRESETS.has(days) ? days : DEFAULT_PRESET };
+}
+
+/** The period lives in `?days=` or `?from=&to=` so back/forward and reload keep it. */
+function useStatsPeriod(): [Period, (period: Period) => void] {
+  const [params, setParams] = useSearchParams();
+  const setPeriod = (period: Period) => {
+    if ("custom" in period) {
+      setParams({ from: period.custom.date_from, to: period.custom.date_to });
+    } else {
+      setParams(period.preset === DEFAULT_PRESET ? {} : { days: String(period.preset) });
+    }
+  };
+  return [parsePeriod(params), setPeriod];
+}
+
 function StatsSection() {
   const today = todayKey();
-  const [period, setPeriod] = useState<Period>({ preset: 30 });
+  const [period, setPeriod] = useStatsPeriod();
   const range = toRange(period, today);
   const stats = useStats(range);
   const widen = () => {
@@ -27,7 +54,12 @@ function StatsSection() {
       <header className="page__head">
         <h1>Статистика</h1>
       </header>
-      <PeriodPicker period={period} range={range} onChange={setPeriod} />
+      <PeriodPicker
+        key={`${range.date_from}:${range.date_to}`}
+        period={period}
+        range={range}
+        onChange={setPeriod}
+      />
       <div className="stats" aria-busy={stats.isPlaceholderData && stats.isFetching}>
         <QueryView query={stats} loading="Считаем статистику…">
           {(data) =>
