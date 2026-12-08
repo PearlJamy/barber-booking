@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 
 import { renderAdmin } from "../../test/admin/render";
 
@@ -40,7 +40,10 @@ describe("barbers", () => {
     const panel = screen.getByRole("dialog", { name: "Артём" });
     await user.click(within(panel).getByLabelText(/Показывать на сайте/));
     await user.click(within(panel).getByRole("button", { name: "Сохранить" }));
-    expect(await screen.findAllByText("скрыт с сайта")).toHaveLength(2);
+    await waitFor(() => {
+      expect(screen.getAllByText("скрыт с сайта")).toHaveLength(2);
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(db.barbers[0]).toMatchObject({ name: "Артём", active: false });
   });
 

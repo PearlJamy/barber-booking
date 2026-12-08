@@ -18,9 +18,9 @@ describe("staff authentication", () => {
     await user.click(within(demo).getByRole("button", { name: "Войти как Ольга" }));
     expect(await screen.findByRole("heading", { name: "Журнал" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/admin");
-    const nav = screen.getByRole("navigation", { name: "Разделы" });
-    expect(within(nav).getByText("Ольга")).toBeInTheDocument();
-    expect(within(nav).getByText("Владелец")).toBeInTheDocument();
+    const sidebar = screen.getByRole("banner", { name: "Админка" });
+    expect(within(sidebar).getByText("Ольга")).toBeInTheDocument();
+    expect(within(sidebar).getByText("Владелец")).toBeInTheDocument();
   });
 
   it("shows the server message for wrong credentials", async () => {

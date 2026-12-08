@@ -36,17 +36,19 @@ function UserBlock({ user }: { user: StaffUser }) {
 export function AdminLayout({ user }: { user: StaffUser }) {
   return (
     <div className="admin">
-      <nav className="admin__nav" aria-label="Разделы">
+      <header className="admin__nav" aria-label="Админка">
         <Link to="/admin" className="admin__brand">
           БарберПлюс
         </Link>
-        {NAV.filter((item) => can(user.role, item.permission)).map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className="admin__link">
-            {item.label}
-          </NavLink>
-        ))}
+        <nav className="admin__sections" aria-label="Разделы">
+          {NAV.filter((item) => can(user.role, item.permission)).map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className="admin__link">
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
         <UserBlock user={user} />
-      </nav>
+      </header>
       <main className="admin__content">
         <Outlet />
       </main>
