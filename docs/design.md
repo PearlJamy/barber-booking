@@ -15,7 +15,7 @@ The tokens in section 3 are implemented in `frontend/src/theme/tokens.css`.
 | 2 | Taste Skill (Leonxlnx): anti-slop frontend skill | https://github.com/Leonxlnx/taste-skill, https://tasteskill.dev | 200 / 200 |
 | 3 | frontend-design-deslop (samber) | https://github.com/samber/cc-skills/tree/main/skills/frontend-design-deslop | 200 |
 | 4 | Refactoring UI (Wathan & Schoger), "Building your color palette" chapter preview | https://www.refactoringui.com/previews/building-your-color-palette | 200 |
-| 5 | "9 Tells From Slopstrap's CSS" (DEV) | https://dev.to/alanwest/how-to-make-your-website-not-look-ai-generated-9-tells-from-slopstraps-css-3a73 | 200 |
+| 5 | "9 Tells From Slopstrap's CSS" (Alan West, DEV Community) | article, no link | — |
 | 6 | Butterick's Practical Typography, "Typography in ten minutes" | https://practicaltypography.com/typography-in-ten-minutes.html | 200 |
 
 Rules we adopt from each:
