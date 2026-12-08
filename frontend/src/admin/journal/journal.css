@@ -1,0 +1,225 @@
+.daypicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.daypicker__label {
+  margin: 0 0 0 var(--space-2);
+  font-size: var(--step-md);
+  font-weight: 600;
+}
+
+.journal {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.journal__note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.jr-scroll {
+  overflow: auto;
+  max-height: calc(100vh - 220px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.jr {
+  position: relative;
+  display: grid;
+  min-width: max-content;
+}
+
+.jr-corner,
+.jr-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.jr-corner {
+  left: 0;
+  z-index: 4;
+}
+
+.jr-head {
+  display: grid;
+  align-content: center;
+  padding: 0 var(--space-3);
+  border-left: 1px solid var(--border);
+}
+
+.jr-head p {
+  margin: 0;
+}
+
+.jr-head__name {
+  font: 700 var(--step-md) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.jr-head__level {
+  color: var(--muted);
+  font-size: var(--step-xs);
+}
+
+.jr-axis {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+
+.jr-axis__tick {
+  position: absolute;
+  right: var(--space-2);
+  color: var(--muted);
+  font-size: var(--step-xs);
+  transform: translateY(-50%);
+}
+
+.jr-axis__tick:first-child {
+  transform: none;
+}
+
+.jr-column {
+  position: relative;
+  border-left: 1px solid var(--border);
+}
+
+.jr-hour {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--border);
+}
+
+.jr-off {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--bg);
+}
+
+.jr-booking {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  overflow: hidden;
+  padding: 2px var(--space-2) 2px calc(var(--space-2) + 2px);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+  box-shadow: inset 2px 0 0 var(--text);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--step-xs);
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jr-booking:hover,
+.jr-booking[aria-pressed="true"] {
+  background: var(--row-hover);
+}
+
+.jr-booking[aria-pressed="true"] {
+  border-color: var(--text);
+}
+
+.jr-booking span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jr-booking__time {
+  font-weight: 600;
+}
+
+.jr-booking__client {
+  font-size: var(--step-sm);
+  font-weight: 500;
+}
+
+.jr-booking__service {
+  color: var(--muted);
+}
+
+.jr-booking__status {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.jr-booking--cancelled {
+  box-shadow: inset 2px 0 0 var(--danger);
+}
+
+.jr-booking--cancelled .jr-booking__client,
+.jr-booking--cancelled .jr-booking__service {
+  text-decoration: line-through;
+}
+
+.jr-booking--cancelled .jr-booking__status {
+  color: var(--danger);
+}
+
+.jr-booking--completed {
+  box-shadow: inset 2px 0 0 var(--success);
+}
+
+.jr-booking--completed .jr-booking__status {
+  color: var(--success);
+}
+
+.jr-booking--no_show {
+  box-shadow: inset 2px 0 0 var(--muted);
+}
+
+.jr-booking--no_show .jr-booking__status {
+  color: var(--muted);
+}
+
+.jr-now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.jr-now__label {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--step-xs);
+  font-weight: 600;
+  transform: translateY(-50%);
+}
+
+.jr-booking--short {
+  flex-flow: row wrap;
+  column-gap: var(--space-2);
+}
+
+.jr-booking--short .jr-booking__service {
+  display: none;
+}

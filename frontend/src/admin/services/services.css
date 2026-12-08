@@ -1,0 +1,21 @@
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.levels__item {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.levels dt {
+  color: var(--muted);
+}
+
+.levels dd {
+  margin: 0;
+  font-size: var(--step-md);
+  font-weight: 600;
+}
