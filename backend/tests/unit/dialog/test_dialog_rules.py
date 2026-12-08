@@ -185,3 +185,11 @@ async def test_day_without_time_left(tg: Bot, store: Store) -> None:
     store.weekly[artem] = []
     await tg.type("?")
     assert tg.text.endswith("На этот день свободного времени не осталось.")
+
+
+async def test_first_free_text_opens_menu_without_scolding(vk: Bot) -> None:
+    first = await vk.type("привет")
+    assert "Выберите вариант кнопкой" not in first.text
+    assert "Записаться" in vk.labels()
+    again = await vk.type("привет")
+    assert again.text.startswith("Выберите вариант кнопкой.")
