@@ -1,13 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
 
-import { routes } from "./routes";
-
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-}
+import { renderSite as renderAt } from "../test/site/render";
 
 describe("routing", () => {
   it("renders lazy routes without a hydration fallback warning", async () => {
