@@ -4,6 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 
+from barber.infrastructure.db import models  # noqa: F401 - registers the tables
 from barber.infrastructure.db.base import Base
 from barber.infrastructure.db.engine import make_engine
 from barber.infrastructure.settings import Settings
