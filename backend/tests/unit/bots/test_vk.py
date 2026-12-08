@@ -101,6 +101,13 @@ def test_button_event() -> None:
     assert parse_update(button('{"p":"menu"}')) is not None
 
 
+def test_new_account_with_a_large_user_id() -> None:
+    user = 200_010_623_563  # ids of new VK accounts are above 2e9
+    update = new_message("Начать", peer=user)
+    update["object"]["message"]["from_id"] = user
+    assert parse_update(update) == Incoming(user, user, Start())
+
+
 @pytest.mark.parametrize(
     "update",
     [

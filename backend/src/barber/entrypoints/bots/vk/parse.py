@@ -7,7 +7,6 @@ from typing import Any
 from barber.application.dialog import Chat, Command, Event, Press, Start, TextEntered
 
 START_WORDS = {"начать", "start", "/start"}
-CHAT_PEER_MIN = 2_000_000_000  # peer ids of group conversations start here
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +50,9 @@ def _text_event(text: str, payload: dict[str, Any]) -> Event | None:
 def _message_new(obj: dict[str, Any]) -> Incoming | None:
     message = obj.get("message") or {}
     peer_id, user_id = int(message.get("peer_id", 0)), int(message.get("from_id", 0))
-    if peer_id != user_id or not 0 < peer_id < CHAT_PEER_MIN:
+    # A private dialog has peer_id == from_id; in a group conversation they differ.
+    # User ids are not bounded by 2e9 any more (new accounts get 12-digit ids).
+    if peer_id != user_id or peer_id <= 0:
         return None
     text = str(message.get("text") or "").strip()
     event = _text_event(text, _payload(message.get("payload")))
