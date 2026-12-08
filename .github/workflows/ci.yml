@@ -86,6 +86,9 @@ jobs:
           curl --fail --silent http://localhost:8080/admin | grep -q '<div id="root">'
           curl --fail --silent http://localhost:8080/api/barbers | grep -q artem
           test "$(docker compose ps worker --format '{{.State}}')" = running
+          for bot in telegram-bot vk-bot max-bot; do
+            test "$(docker compose ps -a $bot --format '{{.ExitCode}}')" = 0
+          done
       - name: Logs on failure
         if: failure()
         run: docker compose logs
