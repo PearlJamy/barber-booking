@@ -130,4 +130,5 @@ NOT_FOUND = "Запись не найдена."
 
 REMINDER_24H = "Напоминаем: завтра запись в {shop}."
 REMINDER_2H = "Через 2 часа запись в {shop}."
+REMINDER_ANY = "Напоминаем о записи в {shop}."
 REMINDER = "{lead}\n\n{service}, {barber}\n{when}\n{address}"
