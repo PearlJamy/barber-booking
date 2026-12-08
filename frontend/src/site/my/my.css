@@ -1,0 +1,85 @@
+.my {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 800px;
+  padding-top: var(--space-12);
+}
+
+.my h1 {
+  font-size: var(--step-xl);
+}
+
+.my__section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.my__section h2 {
+  font-size: var(--step-lg);
+}
+
+.my__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.my__account p {
+  margin: 0;
+}
+
+.my__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my__item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+
+.my__item p {
+  margin: 0;
+}
+
+.my__when {
+  font-size: var(--step-md);
+  font-weight: 600;
+}
+
+.my__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.my__panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.status {
+  font-size: var(--step-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.status--confirmed,
+.status--completed {
+  color: var(--success);
+}
+
+.status--cancelled,
+.status--no_show {
+  color: var(--danger);
+}
