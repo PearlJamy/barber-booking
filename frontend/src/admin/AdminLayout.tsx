@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 
 import { useLogout } from "../api/adminAuth";
 import type { StaffUser } from "../api/types";
@@ -37,7 +37,9 @@ export function AdminLayout({ user }: { user: StaffUser }) {
   return (
     <div className="admin">
       <nav className="admin__nav" aria-label="Разделы">
-        <p className="admin__brand">БарберПлюс</p>
+        <Link to="/admin" className="admin__brand">
+          БарберПлюс
+        </Link>
         {NAV.filter((item) => can(user.role, item.permission)).map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="admin__link">
             {item.label}

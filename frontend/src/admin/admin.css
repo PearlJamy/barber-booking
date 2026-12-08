@@ -16,6 +16,12 @@
   color: var(--surface);
 }
 
+.admin__brand {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .admin__brand,
 .login__brand {
   margin: 0 0 var(--space-6);
