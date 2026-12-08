@@ -86,6 +86,7 @@ markers = ["integration: needs Docker (Postgres via testcontainers)"]
 [tool.coverage.run]
 source = ["barber"]
 branch = true
+concurrency = ["thread", "greenlet"]
 
 [tool.coverage.report]
 show_missing = true

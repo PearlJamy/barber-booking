@@ -3,6 +3,7 @@ from datetime import date
 from fastapi import APIRouter, status
 
 from barber.application.booking import BookingRequest, Bookings
+from barber.application.context import ShopContext
 from barber.application.identity import Identity
 from barber.application.journal import Journal, JournalEntry
 from barber.application.ports import UnitOfWork
@@ -10,6 +11,7 @@ from barber.domain.booking import Booking, BookingStatus, Channel
 from barber.domain.errors import NotFoundError
 from barber.domain.staff import Permission
 from barber.entrypoints.api.deps import ContainerDep, StaffDep, UowDep
+from barber.entrypoints.api.presenters import localized
 from barber.entrypoints.api.schemas.admin import (
     AdminBookingIn,
     IntervalOut,
@@ -25,8 +27,8 @@ from barber.entrypoints.api.schemas.public import BarberRefOut
 router = APIRouter(prefix="/admin", tags=["admin journal"])
 
 
-def entry_out(e: JournalEntry) -> JournalBookingOut:
-    b = e.booking
+def entry_out(ctx: ShopContext, e: JournalEntry) -> JournalBookingOut:
+    b = localized(ctx, e.booking)
     return JournalBookingOut(
         id=b.id or 0,
         barber_id=b.barber_id,
@@ -41,12 +43,12 @@ def entry_out(e: JournalEntry) -> JournalBookingOut:
     )
 
 
-async def _entry(uow: UnitOfWork, booking: Booking) -> JournalBookingOut:
+async def _entry(uow: UnitOfWork, ctx: ShopContext, booking: Booking) -> JournalBookingOut:
     client = await uow.clients.get(booking.client_id)
     service = await uow.catalog.service(booking.service_id)
     if client is None or service is None:
         raise NotFoundError
-    return entry_out(JournalEntry(booking, client, service))
+    return entry_out(ctx, JournalEntry(booking, client, service))
 
 
 @router.get("/journal")
@@ -64,7 +66,7 @@ async def journal(date: date, staff: StaffDep, container: ContainerDep, uow: Uow
             )
             for b in day.barbers
         ],
-        bookings=[entry_out(e) for e in day.entries],
+        bookings=[entry_out(container.ctx, e) for e in day.entries],
     )
 
 
@@ -85,7 +87,7 @@ async def create_booking(
     )
     booking = await Bookings(uow, container.ctx, container.picker).create(request)
     await uow.commit()
-    return await _entry(uow, booking)
+    return await _entry(uow, container.ctx, booking)
 
 
 @router.post("/bookings/{booking_id}/status")
@@ -95,4 +97,4 @@ async def set_status(
     bookings = Bookings(uow, container.ctx, container.picker)
     booking = await bookings.set_status(booking_id, BookingStatus(body.status), staff)
     await uow.commit()
-    return await _entry(uow, booking)
+    return await _entry(uow, container.ctx, booking)

@@ -27,6 +27,7 @@ HISTORY_DAYS = 62
 FUTURE_DAYS = 14
 CHANNELS = (Channel.WEB, Channel.TELEGRAM, Channel.VK, Channel.ADMIN, Channel.MAX)
 CHANNEL_WEIGHTS = (40, 30, 15, 10, 5)
+SERVICE_WEIGHTS = (30, 18, 16, 12, 6, 8, 5)  # in SERVICES order
 TABLES = (
     m.OutboxRow, m.BookingRow, m.ClientAccountRow, m.ClientRow, m.PhoneChallengeRow,
     m.StaffUserRow, m.PriceOverrideRow, m.LevelRateRow, m.ScheduleExceptionRow,
@@ -171,7 +172,7 @@ class BookingFactory:
     ) -> list[m.BookingRow]:
         rng, rows, cursor = self.plan.rng, [], start
         while cursor < end:
-            service = rng.choice(self.services)
+            service = rng.choices(self.services, SERVICE_WEIGHTS[: len(self.services)])[0]
             finish = cursor + timedelta(minutes=service.duration_min)
             if finish > end:
                 break

@@ -27,7 +27,7 @@ async def run_seed(*, force_reset: bool) -> None:
         await container.close()
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> None:  # pragma: no cover - process entry point
     parser = argparse.ArgumentParser(prog="barber")
     commands = parser.add_subparsers(dest="command", required=True)
     seed_cmd = commands.add_parser("seed", help="load demo data")
@@ -38,5 +38,5 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(run_seed(force_reset=args.reset))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     main()
