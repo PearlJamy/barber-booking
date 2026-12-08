@@ -7,6 +7,7 @@ dependencies = [
     "alembic>=1.14",
     "asyncpg>=0.30",
     "fastapi>=0.115",
+    "itsdangerous>=2.2",
     "pydantic-settings>=2.6",
     "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32",
@@ -43,6 +44,11 @@ ignore = [
     "COM812",  # conflicts with the formatter
     "ISC001",  # conflicts with the formatter
     "CPY001",  # no per-file copyright headers
+    "RUF001",  # Cyrillic UI strings are intentional
+    "RUF002",
+    "RUF003",
+    "TRY003",  # domain errors carry user-facing messages by design
+    "EM101",
 ]
 
 [tool.ruff.lint.per-file-ignores]
