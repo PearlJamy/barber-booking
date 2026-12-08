@@ -1,44 +1,68 @@
-import { useState } from "react";
+import { useReducer } from "react";
 
-const MODES = [
-  { id: "specific_barber", label: "К своему мастеру" },
-  { id: "any_barber_at_time", label: "Любой мастер", hint: "больше свободных окон" },
-  { id: "any_slot_in_range", label: "Ближайшее окно" },
-] as const;
+import { dateKey } from "../shared/format";
+import { AnyBarberFlow, BarberFlow, NearestFlow } from "./booking/flows";
+import { ModeSwitch } from "./booking/ModeSwitch";
+import { bookingReducer, initialState, visibleSteps } from "./booking/state";
+import { Summary } from "./booking/Summary";
+import { useSubmitBooking } from "./booking/useSubmitBooking";
+import { Checkout } from "./checkout/Checkout";
+import { SuccessScreen } from "./checkout/SuccessScreen";
+import { useStepFocus } from "./ui/useStepFocus";
 
-type ModeId = (typeof MODES)[number]["id"];
+import "./booking/booking.css";
 
-export function BookingPage() {
-  const [mode, setMode] = useState<ModeId>("specific_barber");
+const FLOWS = {
+  specific_barber: BarberFlow,
+  any_barber_at_time: AnyBarberFlow,
+  any_slot_in_range: NearestFlow,
+};
 
+interface Props {
+  initialBarberId?: number;
+}
+
+export function BookingPage({ initialBarberId }: Props) {
+  const [state, dispatch] = useReducer(bookingReducer, initialBarberId ?? null, (barberId) =>
+    initialState(dateKey(new Date()), barberId),
+  );
+  const submit = useSubmitBooking(state, dispatch);
+  useStepFocus(state.mode, visibleSteps(state));
+
+  if (submit.booking) {
+    return <SuccessScreen booking={submit.booking} onAgain={submit.reset} />;
+  }
+  const Flow = FLOWS[state.mode];
   return (
     <main className="booking">
       <section className="booking__flow" aria-labelledby="booking-title">
         <h1 id="booking-title">Записаться</h1>
-        <div className="booking__modes" role="group" aria-label="Как записаться">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className="plate"
-              aria-pressed={mode === m.id}
-              onClick={() => {
-                setMode(m.id);
+        {submit.stage === "verify" ? (
+          <Checkout busy={submit.busy} onVerified={submit.book} onBack={submit.back} />
+        ) : (
+          <>
+            <ModeSwitch
+              value={state.mode}
+              onChange={(mode) => {
+                dispatch({ type: "mode", mode });
               }}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-        <p className="booking__placeholder">Здесь появится выбор мастера, услуги и времени.</p>
+            />
+            {submit.notice && (
+              <p className="notice" role="alert">
+                {submit.notice}
+              </p>
+            )}
+            <Flow state={state} dispatch={dispatch} />
+          </>
+        )}
       </section>
-      <aside className="booking__summary" aria-label="Ваша запись">
-        <h2>Ваша запись</h2>
-        <p className="booking__placeholder">Пока ничего не выбрано.</p>
-        <button type="button" className="plate plate--primary" disabled>
-          Записаться
-        </button>
-      </aside>
+      <Summary
+        state={state}
+        showAction={submit.stage === "pick"}
+        busy={submit.busy}
+        waiting={!submit.meReady}
+        onSubmit={submit.start}
+      />
     </main>
   );
 }
