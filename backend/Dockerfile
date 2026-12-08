@@ -14,9 +14,11 @@ WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY migrations ./migrations
+COPY docker-entrypoint.sh /usr/local/bin/
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
-CMD ["sh", "-c", "alembic upgrade head && uvicorn barber.entrypoints.api.app:create_app --factory --host 0.0.0.0 --port 8000"]
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["uvicorn", "barber.entrypoints.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

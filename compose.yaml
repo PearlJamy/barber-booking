@@ -1,30 +1,51 @@
+x-backend: &backend
+  build: ./backend
+  environment: &backend-env
+    BARBER_DATABASE_URL: postgresql+asyncpg://barber:${POSTGRES_PASSWORD:-barber}@postgres:5432/barber
+    BARBER_SECRET_KEY: ${BARBER_SECRET_KEY:-dev-only-secret-change-me}
+    BARBER_CORS_ORIGINS: '["http://localhost:8080"]'
+    BARBER_DEMO_MODE: ${BARBER_DEMO_MODE:-true}
+    BARBER_TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    BARBER_VK_BOT_TOKEN: ${VK_BOT_TOKEN:-}
+    BARBER_VK_GROUP_ID: ${VK_GROUP_ID:-}
+    BARBER_MAX_BOT_TOKEN: ${MAX_BOT_TOKEN:-}
+  restart: unless-stopped
+
 services:
   postgres:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: barber
-      POSTGRES_PASSWORD: barber
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-barber}
       POSTGRES_DB: barber
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U barber"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
 
   backend:
-    build: ./backend
-    environment:
-      BARBER_DATABASE_URL: postgresql+asyncpg://barber:barber@postgres:5432/barber
-      BARBER_CORS_ORIGINS: '["http://localhost:8080"]'
-    ports: ["8000:8000"]
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres:
         condition: service_healthy
 
+  worker:
+    <<: *backend
+    command: ["python", "-m", "barber.entrypoints.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      backend:
+        condition: service_healthy
+
   frontend:
     build: ./frontend
-    ports: ["8080:80"]
+    ports: ["127.0.0.1:8080:80"]
+    restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy

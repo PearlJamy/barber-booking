@@ -1,0 +1,50 @@
+# Production overlay: docker compose -f compose.yaml -f deploy/compose.prod.yaml up -d
+x-prod-env: &prod-env
+  BARBER_SECURE_COOKIES: "true"
+  BARBER_CORS_ORIGINS: '["https://${SITE_DOMAIN}"]'
+
+services:
+  postgres:
+    ports: !reset []
+
+  backend:
+    ports: !reset []
+    environment:
+      <<: *prod-env
+
+  worker:
+    environment:
+      <<: *prod-env
+
+  demo-reset:
+    build: ./backend
+    entrypoint: ["sh", "-c"]
+    command: ["while sleep 86400; do python -m barber.entrypoints.cli seed --reset --demo-only; done"]
+    environment:
+      BARBER_DATABASE_URL: postgresql+asyncpg://barber:${POSTGRES_PASSWORD}@postgres:5432/barber
+      BARBER_DEMO_MODE: ${BARBER_DEMO_MODE:-true}
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    depends_on: [frontend]
+
+volumes:
+  caddy-data:
+  caddy-config:

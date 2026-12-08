@@ -72,6 +72,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
+      - name: Validate production overlay
+        run: docker compose -f compose.yaml -f deploy/compose.prod.yaml config --quiet
+        env:
+          SITE_DOMAIN: barber.example.com
+          POSTGRES_PASSWORD: ci
       - name: Build images
         run: docker compose build
       - name: Smoke test
@@ -79,6 +84,8 @@ jobs:
           docker compose up -d --wait
           curl --fail --silent http://localhost:8080/api/health
           curl --fail --silent http://localhost:8080/admin | grep -q '<div id="root">'
+          curl --fail --silent http://localhost:8080/api/barbers | grep -q artem
+          test "$(docker compose ps worker --format '{{.State}}')" = running
       - name: Logs on failure
         if: failure()
         run: docker compose logs
