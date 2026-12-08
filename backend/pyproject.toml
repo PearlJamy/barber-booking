@@ -7,6 +7,7 @@ dependencies = [
     "alembic>=1.14",
     "asyncpg>=0.30",
     "fastapi>=0.115",
+    "itsdangerous>=2.2",
     "pydantic-settings>=2.6",
     "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32",
@@ -43,10 +44,15 @@ ignore = [
     "COM812",  # conflicts with the formatter
     "ISC001",  # conflicts with the formatter
     "CPY001",  # no per-file copyright headers
+    "RUF001",  # Cyrillic UI strings are intentional
+    "RUF002",
+    "RUF003",
+    "TRY003",  # domain errors carry user-facing messages by design
+    "EM101",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004", "ANN401"]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "ANN401"]
 "migrations/**" = ["INP001"]
 
 [tool.ruff.lint.mccabe]
@@ -74,11 +80,13 @@ filterwarnings = ["error"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 markers = ["integration: needs Docker (Postgres via testcontainers)"]
 
 [tool.coverage.run]
 source = ["barber"]
 branch = true
+concurrency = ["thread", "greenlet"]
 
 [tool.coverage.report]
 show_missing = true
