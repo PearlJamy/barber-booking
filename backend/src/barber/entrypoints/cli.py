@@ -12,8 +12,12 @@ from barber.infrastructure.settings import get_settings
 logger = logging.getLogger("barber.cli")
 
 
-async def run_seed(*, force_reset: bool) -> None:
+async def run_seed(*, force_reset: bool, demo_only: bool = False) -> None:
     container = build_container(get_settings())
+    if demo_only and not container.settings.demo_mode:
+        logger.info("demo mode is off, skipping seed")
+        await container.close()
+        return
     try:
         async with make_session_factory(container.engine)() as session:
             if await is_seeded(session):
@@ -32,10 +36,11 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - process e
     commands = parser.add_subparsers(dest="command", required=True)
     seed_cmd = commands.add_parser("seed", help="load demo data")
     seed_cmd.add_argument("--reset", action="store_true", help="wipe existing data first")
+    seed_cmd.add_argument("--demo-only", action="store_true", help="do nothing unless demo mode")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     if args.command == "seed":
-        asyncio.run(run_seed(force_reset=args.reset))
+        asyncio.run(run_seed(force_reset=args.reset, demo_only=args.demo_only))
 
 
 if __name__ == "__main__":  # pragma: no cover

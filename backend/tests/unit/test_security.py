@@ -1,4 +1,7 @@
+import pytest
+
 from barber.infrastructure.security import ScryptHasher, SessionSigner
+from barber.infrastructure.settings import Settings
 
 
 def test_password_hash_roundtrip() -> None:
@@ -18,3 +21,11 @@ def test_session_signer() -> None:
     assert signer.read(token + "x") is None
     assert SessionSigner("other", "client", 60).read(token) is None
     assert SessionSigner("key", "staff", 60).read(token) is None
+
+
+def test_empty_env_values_mean_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BARBER_VK_GROUP_ID", "")
+    monkeypatch.setenv("BARBER_TELEGRAM_BOT_TOKEN", "")
+    settings = Settings()
+    assert settings.vk_group_id is None
+    assert settings.telegram_bot_token is None

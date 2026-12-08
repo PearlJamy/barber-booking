@@ -100,6 +100,9 @@ async def test_cli_seed_is_idempotent(
     await cli.run_seed(force_reset=False)
     await cli.run_seed(force_reset=False)
     await cli.run_seed(force_reset=True)
+    monkeypatch.setenv("BARBER_DEMO_MODE", "false")
+    get_settings.cache_clear()
+    await cli.run_seed(force_reset=True, demo_only=True)
     async with make_session_factory(container.engine)() as s:
         assert await s.scalar(select(func.count()).select_from(m.BarberRow)) == 5
     get_settings.cache_clear()
