@@ -109,11 +109,21 @@ async def test_barbers_and_schedule(http: httpx.AsyncClient, world: World) -> No
     }
     added = await http.post(f"/admin/barbers/{world.egor}/schedule/exceptions", json=vacation)
     assert added.status_code == 201
+    lunch = {
+        "kind": "break",
+        "date_from": "2026-12-08",
+        "date_to": "2026-12-08",
+        "start_time": "13:00",
+        "end_time": "14:00",
+    }
+    timed = await http.post(f"/admin/barbers/{world.egor}/schedule/exceptions", json=lunch)
+    assert timed.status_code == 201, timed.text
+    assert timed.json()["start_time"] == "13:00"
     broken = {"kind": "break", "date_from": "2026-12-10", "date_to": "2026-12-10"}
     invalid = await http.post(f"/admin/barbers/{world.egor}/schedule/exceptions", json=broken)
     assert invalid.json()["code"] == "invalid_schedule"
     listed = (await http.get(f"/admin/barbers/{world.egor}/schedule")).json()
-    assert [e["kind"] for e in listed["exceptions"]] == ["vacation"]
+    assert [e["kind"] for e in listed["exceptions"]] == ["break", "vacation"]
     path = f"/admin/barbers/{world.egor}/schedule/exceptions/{added.json()['id']}"
     assert (await http.delete(path)).status_code == 204
     assert (await http.delete(path)).status_code == 404
