@@ -2,19 +2,14 @@ import type { RouteObject } from "react-router";
 
 import { NotFound } from "./NotFound";
 import { PageLoading } from "./PageLoading";
-import { SiteLayout } from "../site/SiteLayout";
-import { BookingPage } from "../site/BookingPage";
+import { siteRoutes } from "../site/routes";
 
 export const routes: RouteObject[] = [
   {
     id: "root",
     HydrateFallback: PageLoading,
     children: [
-      {
-        path: "/",
-        element: <SiteLayout />,
-        children: [{ index: true, element: <BookingPage /> }],
-      },
+      ...siteRoutes,
       {
         path: "/admin",
         lazy: async () => {
