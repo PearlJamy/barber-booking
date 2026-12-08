@@ -1,8 +1,8 @@
 from datetime import date, datetime, time
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 
 from barber.domain.booking import BookingStatus, Channel
 from barber.domain.catalog import Barber, BarberLevel, Service
@@ -11,6 +11,7 @@ from barber.domain.staff import Role, StaffUser
 from barber.entrypoints.api.schemas.public import BarberRefOut
 
 SLUG = r"^[a-z0-9-]{2,64}$"
+ClockTime = Annotated[time, PlainSerializer(lambda t: t.strftime("%H:%M"), return_type=str)]
 
 
 class Model(BaseModel):
@@ -135,8 +136,8 @@ class BarberPatch(Model):
 
 class ShiftIO(Model):
     weekday: int = Field(ge=0, le=6)
-    start: time
-    end: time
+    start: ClockTime
+    end: ClockTime
 
 
 class WeeklyIn(Model):
@@ -147,8 +148,8 @@ class ExceptionIn(Model):
     kind: ExceptionKind
     date_from: date
     date_to: date
-    start_time: time | None = None
-    end_time: time | None = None
+    start_time: ClockTime | None = None
+    end_time: ClockTime | None = None
     note: str = Field(default="", max_length=200)
 
 

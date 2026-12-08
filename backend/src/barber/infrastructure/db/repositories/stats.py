@@ -35,5 +35,5 @@ class SqlStats:
                 channel=Channel(b.channel),
                 first_visit=first_at == b.starts_at,
             )
-            for b, first_at in rows.tuples()
+            for b, first_at in rows
         ]

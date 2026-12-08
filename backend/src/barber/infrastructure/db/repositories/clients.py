@@ -82,6 +82,7 @@ class SqlChallenges:
                 id=challenge.id,
                 phone=challenge.phone,
                 code_hash=challenge.code_hash,
+                created_at=challenge.created_at,
                 expires_at=challenge.expires_at,
             )
         )
@@ -92,7 +93,13 @@ class SqlChallenges:
         if row is None:
             return None
         return PhoneChallenge(
-            row.id, row.phone, row.code_hash, row.expires_at, row.attempts, row.consumed
+            row.id,
+            row.phone,
+            row.code_hash,
+            row.created_at,
+            row.expires_at,
+            row.attempts,
+            row.consumed,
         )
 
     async def save(self, challenge: PhoneChallenge) -> None:

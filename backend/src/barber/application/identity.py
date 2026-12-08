@@ -35,7 +35,9 @@ class Identity:
             raise TooManyRequestsError
         challenge_id = secrets.token_urlsafe(16)
         code = f"{secrets.randbelow(10_000):04d}"
-        challenge = PhoneChallenge(challenge_id, phone, _hash(challenge_id, code), now + CODE_TTL)
+        challenge = PhoneChallenge(
+            challenge_id, phone, _hash(challenge_id, code), now, now + CODE_TTL
+        )
         await self._uow.challenges.add(challenge)
         delivered = await self._sender.send(phone, code)
         return challenge, None if delivered else code

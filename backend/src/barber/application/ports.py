@@ -86,6 +86,7 @@ class PhoneChallenge:
     id: str
     phone: str
     code_hash: str
+    created_at: datetime
     expires_at: datetime
     attempts: int = 0
     consumed: bool = False

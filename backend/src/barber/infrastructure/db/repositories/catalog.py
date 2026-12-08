@@ -155,4 +155,4 @@ class SqlCatalog:
                 BarberRow.last_auto_assigned_at.is_not(None)
             )
         )
-        return {barber_id: at for barber_id, at in rows.tuples() if at is not None}
+        return {barber_id: at for barber_id, at in rows if at is not None}
