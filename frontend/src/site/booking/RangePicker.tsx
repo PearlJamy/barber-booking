@@ -99,6 +99,7 @@ export function RangePicker({ range, today, horizonDays, onPreset, onCustom, onP
             }}
           >
             {part.label}
+            {part.from && " "}
             {part.from && (
               <span className="plate__hint num">{`${part.from}–${part.to ?? ""}`}</span>
             )}
