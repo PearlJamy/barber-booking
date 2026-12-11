@@ -25,7 +25,9 @@ describe("barbers", () => {
     await user.type(within(panel).getByLabelText("О мастере"), "Фейды");
     await user.click(within(panel).getByRole("button", { name: "Добавить" }));
     expect(await screen.findByRole("rowheader", { name: "Глеб" })).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
     expect(db.barbers.at(-1)).toMatchObject({
       name: "Глеб",
       slug: "gleb",
