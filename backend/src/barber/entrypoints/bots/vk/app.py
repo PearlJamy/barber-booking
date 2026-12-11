@@ -9,7 +9,7 @@ import httpx2 as httpx
 from barber.application.dialog import DialogRunner
 from barber.application.dialog.profile import VK
 from barber.entrypoints.bots.vk.parse import parse_update
-from barber.infrastructure.bots import Background, build_runner
+from barber.infrastructure.bots import Background, build_runner, park
 from barber.infrastructure.container import build_container
 from barber.infrastructure.messengers.vk import LongPoll, LongPollExpiredError, VkApi, VkError
 from barber.infrastructure.settings import Settings
@@ -76,6 +76,7 @@ class VkBot:
 async def serve(settings: Settings, token: str) -> None:
     if settings.vk_group_id is None:
         logger.info("VK bot is off: BARBER_VK_GROUP_ID is not configured")
+        await park()
         return
     container = build_container(settings)
     try:
