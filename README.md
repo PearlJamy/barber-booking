@@ -139,5 +139,7 @@ DEPLOY_HOST=user@host SSH_KEY=~/.ssh/key deploy/deploy.sh
 ```
 
 The host needs Docker and a `.env` with `SITE_DOMAIN`, `POSTGRES_PASSWORD`,
-`BARBER_SECRET_KEY` and optional bot tokens. Caddy obtains the certificate
-(ADR [0009](docs/adr/0009-deployment.md)).
+`BARBER_SECRET_KEY` and optional bot tokens. By default the host's own reverse proxy
+terminates TLS and forwards to the frontend on `127.0.0.1:18086` (`FRONTEND_PORT` changes it).
+To let the stack's bundled Caddy obtain the certificate instead, add `COMPOSE_PROFILES=own-caddy`
+to `.env` (ADR [0009](docs/adr/0009-deployment.md)).

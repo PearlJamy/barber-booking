@@ -1,4 +1,8 @@
 # Production overlay: docker compose -f compose.yaml -f deploy/compose.prod.yaml up -d
+#
+# Default mode: the host's own reverse proxy (e.g. a shared Caddy) owns 80/443 and forwards to
+# the frontend on 127.0.0.1:${FRONTEND_PORT:-18086}. The bundled Caddy is behind the `own-caddy`
+# profile; to let this stack terminate TLS itself, put COMPOSE_PROFILES=own-caddy into .env.
 x-prod-env: &prod-env
   BARBER_SECURE_COOKIES: "true"
   BARBER_CORS_ORIGINS: '["https://${SITE_DOMAIN}"]'
@@ -31,9 +35,10 @@ services:
         condition: service_healthy
 
   frontend:
-    ports: !reset []
+    ports: !override ["127.0.0.1:${FRONTEND_PORT:-18086}:80"]
 
   caddy:
+    profiles: ["own-caddy"]
     image: caddy:2-alpine
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:

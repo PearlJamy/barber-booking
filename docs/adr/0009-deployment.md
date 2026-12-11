@@ -3,8 +3,10 @@
 Status: accepted, 2026-12-08
 
 - The stack is `compose.yaml` plus the `deploy/compose.prod.yaml` overlay: Postgres, API,
-  reminder worker, three bots, the static site behind nginx, and Caddy as the only service with
-  published ports (80/443, automatic Let's Encrypt certificates).
+  reminder worker, three bots and the static site behind nginx. TLS is terminated either by the
+  host's own reverse proxy (default; it forwards to the frontend on `127.0.0.1:18086`, so
+  `deploy.sh` never has to touch host-local files) or by the bundled Caddy (80/443, automatic
+  Let's Encrypt certificates) enabled with `COMPOSE_PROFILES=own-caddy` in `.env`.
 - The demo host name comes from sslip.io (`barber.<ip-with-dashes>.sslip.io`), so no DNS setup is
   needed; a real domain is one variable (`SITE_DOMAIN`).
 - The API container applies migrations and loads demo data on start when `BARBER_DEMO_MODE` is on;
