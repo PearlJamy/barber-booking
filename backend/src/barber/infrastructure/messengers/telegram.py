@@ -16,11 +16,11 @@ from aiogram.types import (
 
 from barber.application.dialog import Screen, ShopInfo
 from barber.application.dialog.reminder import reminder_screen
-from barber.application.dialog.texts import CONTACT_BUTTON
+from barber.application.dialog.texts import CONTACT_BUTTON, PHONE_EXAMPLE
 from barber.application.ports import Reminder
 
 logger = logging.getLogger(__name__)
-CONTACT_HINT = "Кнопка «Поделиться контактом» под полем ввода."
+CONTACT_HINT = "Кнопка «Поделиться контактом» под полем ввода. Или напишите номер сообщением."
 KEYBOARD_GONE = "Клавиатура скрыта."
 NOT_MODIFIED = "message is not modified"
 
@@ -37,7 +37,12 @@ def inline_markup(screen: Screen) -> InlineKeyboardMarkup | None:
 
 def contact_markup() -> ReplyKeyboardMarkup:
     button = KeyboardButton(text=CONTACT_BUTTON, request_contact=True)
-    return ReplyKeyboardMarkup(keyboard=[[button]], resize_keyboard=True, one_time_keyboard=True)
+    return ReplyKeyboardMarkup(
+        keyboard=[[button]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+        input_field_placeholder=PHONE_EXAMPLE,
+    )
 
 
 class TelegramScreens:

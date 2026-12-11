@@ -86,7 +86,8 @@ async def test_vk_takes_typed_phone_and_rejects_bad_one(vk: Bot, store: Store) -
     assert not vk.screen.request_contact
     assert "Напишите его" in vk.screen.text
     await vk.type("12345")
-    assert vk.screen.text.startswith("Нужен российский номер")
+    assert vk.screen.text.startswith("Не получилось распознать номер.")
+    assert "Поделиться контактом" not in vk.screen.text
     assert vk.state().step == Step.PHONE
     done = await vk.type("8 (916) 123-45-67")
     assert done.text.startswith("Вы записаны.")
@@ -107,8 +108,6 @@ async def test_known_phone_keeps_existing_client_name(vk: Bot, store: Store) -> 
 async def test_telegram_requires_own_contact(tg: Bot) -> None:
     await tg.start()
     await tg.press("Мои записи", "Указать телефон")
-    await tg.type(PHONE)
-    assert tg.screen.text.startswith("Нажмите кнопку «Поделиться контактом»")
     await tg.contact(own=False)
     assert tg.screen.text.startswith("Нужен ваш собственный номер")
     assert tg.state().step == Step.PHONE

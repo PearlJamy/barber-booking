@@ -31,9 +31,9 @@ Adapters live in `entrypoints/bots/<platform>` (update parsing, rendering) and
 
 | Platform | Transport | Phone |
 |----------|-----------|-------|
-| Telegram | aiogram 3, long polling, inline keyboards edited in place | shared contact, accepted only if `contact.user_id == from.id` |
-| VK | Bots Long Poll, callback buttons, `sendMessageEventAnswer` | typed by the user |
-| Max | Bot API long polling, `/answers` for callbacks | `request_contact`, accepted only with a valid HMAC signature |
+| Telegram | aiogram 3, long polling, inline keyboards edited in place | shared contact (accepted only if `contact.user_id == from.id`) or a typed number |
+| VK | Bots Long Poll, callback buttons, `sendMessageEventAnswer` | typed number |
+| Max | Bot API long polling, `/answers` for callbacks | `request_contact` (accepted only with a valid HMAC signature) or a typed number |
 
 Each bot is its own process (`python -m barber.entrypoints.bots.<platform>`); without a token it
 logs one line and exits 0. Updates of one chat are processed in order, chats run in parallel.
