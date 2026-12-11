@@ -17,7 +17,7 @@ from barber.application.dialog import (
     Start,
     TextEntered,
 )
-from barber.application.dialog.profile import TELEGRAM, VK
+from barber.application.dialog.profile import MAX, TELEGRAM, VK
 from barber.application.dialog.screen import MAX_PAYLOAD_BYTES
 from barber.application.dialog.state import DialogState
 from barber.domain.assignment import LeastLoaded
@@ -131,3 +131,8 @@ def tg(store: Store, clock: FixedClock) -> Bot:
 @pytest.fixture
 def vk(store: Store, clock: FixedClock) -> Bot:
     return Bot(store, clock, VK)
+
+
+@pytest.fixture
+def max_bot(store: Store, clock: FixedClock) -> Bot:
+    return Bot(store, clock, MAX)

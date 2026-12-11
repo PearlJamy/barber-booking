@@ -98,6 +98,7 @@ def test_inline_keyboard_rendering() -> None:
     button = contact_markup().keyboard[0][0]
     assert button.request_contact
     assert button.text == "Поделиться контактом"
+    assert contact_markup().input_field_placeholder == "+7 916 123-45-67"
 
 
 async def _feed(session: RecordingSession, dispatcher: Dispatcher, update: dict[str, Any]) -> None:

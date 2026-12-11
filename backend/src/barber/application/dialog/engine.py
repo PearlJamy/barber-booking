@@ -24,7 +24,8 @@ from barber.application.dialog.texts import ShopInfo
 from barber.application.dialog.turn import Turn
 from barber.application.ports import UnitOfWorkFactory
 from barber.domain.assignment import BarberPicker
-from barber.domain.errors import DomainError
+from barber.domain.clients import normalize_phone
+from barber.domain.errors import DomainError, InvalidPhoneError
 
 View = Callable[[Turn, DialogState], Awaitable[Screen]]
 VIEWS: dict[Step, View] = {
@@ -67,8 +68,11 @@ async def _press(t: Turn, s: DialogState, payload: str) -> Outcome:
 async def _text(t: Turn, s: DialogState, text: str) -> Outcome:
     if s.step != Step.PHONE:
         return Outcome(s, texts.USE_BUTTONS)
-    if t.profile.contact_button:
-        return Outcome(s, texts.USE_CONTACT_BUTTON)
+    try:
+        normalize_phone(text)
+    except InvalidPhoneError:
+        hint = texts.PHONE_INVALID_OR_CONTACT if t.profile.contact_button else texts.PHONE_INVALID
+        return Outcome(s, hint)
     return await actions.link_phone(t, s, text, "")
 
 
