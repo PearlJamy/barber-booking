@@ -45,7 +45,7 @@ services:
   telegram-bot:
     <<: *backend
     command: ["python", "-m", "barber.entrypoints.bots.telegram"]
-    restart: on-failure  # exits 0 when its token is not configured
+    restart: unless-stopped  # a bot without a token idles instead of exiting
     healthcheck:
       disable: true
     depends_on:
@@ -55,7 +55,7 @@ services:
   vk-bot:
     <<: *backend
     command: ["python", "-m", "barber.entrypoints.bots.vk"]
-    restart: on-failure  # exits 0 when its token is not configured
+    restart: unless-stopped  # a bot without a token idles instead of exiting
     healthcheck:
       disable: true
     depends_on:
@@ -65,7 +65,7 @@ services:
   max-bot:
     <<: *backend
     command: ["python", "-m", "barber.entrypoints.bots.max"]
-    restart: on-failure  # exits 0 when its token is not configured
+    restart: unless-stopped  # a bot without a token idles instead of exiting
     healthcheck:
       disable: true
     depends_on:

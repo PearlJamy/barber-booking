@@ -77,6 +77,14 @@ describe("journal", () => {
 });
 
 describe("journal navigation and states", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T12:30:00+03:00"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("moves between days", async () => {
     const { user, router } = renderAdmin("/admin?date=2026-12-10");
     await screen.findByText("четверг, 10 декабря");

@@ -74,11 +74,17 @@ async def until_stopped(work: Coroutine[Any, Any, None]) -> None:
 
 
 def run_bot(name: str, token_of: Callable[[Settings], SecretStr | None], serve: Serve) -> None:
-    """Entry point of a bot process. Without a token the bot is simply off: exit 0."""
+    """Entry point of a bot process. Without a token the bot is off and idles until stopped."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     settings = get_settings()
     token = token_of(settings)
     if token is None or not token.get_secret_value():
         logger.info("%s bot is off: its token is not configured", name)
+        asyncio.run(until_stopped(park()))
         return
     asyncio.run(until_stopped(serve(settings, token.get_secret_value())))
+
+
+async def park() -> None:
+    """Idle forever: a bot that is off keeps running, so `restart: unless-stopped` holds."""
+    await asyncio.Event().wait()

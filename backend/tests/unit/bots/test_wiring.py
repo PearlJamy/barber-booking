@@ -91,17 +91,24 @@ async def test_http_notifiers_send_to_user() -> None:
 @pytest.mark.parametrize(
     ("main", "name"), [(telegram_main, "Telegram"), (vk_main, "VK"), (max_main, "Max")]
 )
-def test_bot_without_token_exits_quietly(
+def test_bot_without_token_idles_quietly(
     main: object, name: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     for var in ("TELEGRAM_BOT_TOKEN", "VK_BOT_TOKEN", "MAX_BOT_TOKEN"):
         monkeypatch.delenv(f"BARBER_{var}", raising=False)
+    parked: list[bool] = []
+
+    async def park() -> None:
+        parked.append(True)
+
+    monkeypatch.setattr(bots, "park", park)
     get_settings.cache_clear()
     caplog.set_level(logging.INFO)
     assert callable(main)
     main()
     get_settings.cache_clear()
     assert f"{name} bot is off" in caplog.text
+    assert parked == [True]
 
 
 def test_bot_with_token_is_served(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -118,10 +125,28 @@ def test_bot_with_token_is_served(monkeypatch: pytest.MonkeyPatch) -> None:
     assert served == ["vk-secret"]
 
 
-async def test_vk_needs_group_id(caplog: pytest.LogCaptureFixture) -> None:
+async def test_vk_needs_group_id(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    parked: list[bool] = []
+
+    async def park() -> None:
+        parked.append(True)
+
+    monkeypatch.setattr("barber.entrypoints.bots.vk.app.park", park)
     caplog.set_level(logging.INFO)
     await vk_serve(Settings(vk_group_id=None), "token")
     assert "BARBER_VK_GROUP_ID" in caplog.text
+    assert parked == [True]
+
+
+async def test_park_waits_until_cancelled() -> None:
+    task = asyncio.create_task(bots.park())
+    await asyncio.sleep(0)
+    assert not task.done()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
 
 
 async def test_until_stopped_turns_sigterm_into_clean_exit(
